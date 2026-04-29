@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Anniversary 💛</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blush: #f7c5c5;
+      --rose: #e8799a;
+      --deep: #b5466b;
+      --cream: #fff8f0;
+      --gold: #d4a853;
+      --ink: #3a1a2e;
+      --soft: #f9eef4;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ─── PARTICLES ─────────────────────────────────── */
+    #particles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -60px;
+      font-size: 1.4rem;
+      animation: fall linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ─── GATE SCREEN ────────────────────────────────── */
+    #gate {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 60% 40%, #fde8ef 0%, var(--cream) 70%);
+      padding: 2rem;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    #gate.hide {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    .gate-emoji {
+      font-size: 4rem;
+      animation: bounce 1.2s ease infinite alternate;
+      margin-bottom: 1.2rem;
+    }
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-14px); }
+    }
+
+    .gate-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: var(--deep);
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+    .gate-sub {
+      font-size: 1rem;
+      color: #a0617a;
+      margin-bottom: 2.2rem;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .gate-input-wrap {
+      position: relative;
+      width: min(340px, 90vw);
+    }
+    .gate-input {
+      width: 100%;
+      padding: 1rem 1.4rem;
+      border: 2px solid var(--blush);
+      border-radius: 50px;
+      font-size: 1.15rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--ink);
+      background: white;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .gate-input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 4px #f7c5c540;
+    }
+    .gate-input.shake {
+      animation: shake 0.4s ease;
+      border-color: #e85555;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+
+    .gate-btn {
+      margin-top: 1.2rem;
+      padding: 0.85rem 2.8rem;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, var(--rose), var(--deep));
+      color: white;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px #e8799a55;
+    }
+    .gate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px #e8799a77; }
+    .gate-btn:active { transform: translateY(0); }
+
+    .hint {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: #c9a0b4;
+      text-align: center;
+      min-height: 1.2em;
+      transition: opacity 0.3s;
+    }
+
+    /* ─── MAIN REVEAL ────────────────────────────────── */
+    #main {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s ease 0.2s, transform 1s ease 0.2s;
+      pointer-events: none;
+    }
+    #main.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* ─── HERO ──────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      background: radial-gradient(ellipse at 50% 30%, #fde8ef 0%, var(--cream) 70%);
+      position: relative;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: white;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 1.8rem;
+      animation: fadeUp 0.8s ease 0.3s both;
+    }
+
+    .hero-heart {
+      font-size: 4.5rem;
+      animation: heartbeat 1.6s ease infinite, fadeUp 0.8s ease 0.5s both;
+      display: block;
+      margin-bottom: 1rem;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      14%     { transform: scale(1.18); }
+      28%     { transform: scale(1); }
+      42%     { transform: scale(1.1); }
+      56%     { transform: scale(1); }
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      line-height: 1.15;
+      color: var(--deep);
+      animation: fadeUp 0.8s ease 0.6s both;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: #a0617a;
+      margin: 1.2rem 0 2.5rem;
+      max-width: 480px;
+      line-height: 1.7;
+      animation: fadeUp 0.8s ease 0.8s both;
+    }
+
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      font-size: 1.6rem;
+      animation: bob 1.5s ease infinite alternate;
+      color: var(--rose);
+    }
+    @keyframes bob {
+      from { transform: translateX(-50%) translateY(0); }
+      to   { transform: translateX(-50%) translateY(8px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTIONS ──────────────────────────────────── */
+    .section {
+      padding: 5rem 2rem;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      color: var(--deep);
+      margin-bottom: 1.4rem;
+      line-height: 1.25;
+    }
+    .section p {
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: #6b3d58;
+    }
+
+    /* ─── REASONS CARDS ─────────────────────────────── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin-top: 2.5rem;
+      text-align: left;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.6rem 1.4rem;
+      box-shadow: 0 4px 24px #e8799a18;
+      border: 1.5px solid #f7c5c570;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 36px #e8799a30;
+    }
+    .card-icon { font-size: 1.8rem; margin-bottom: 0.7rem; }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--deep);
+      margin-bottom: 0.4rem;
+    }
+    .card-text { font-size: 0.9rem; color: #7a4d68; line-height: 1.6; }
+
+    /* ─── TIMELINE ──────────────────────────────────── */
+    .timeline {
+      position: relative;
+      margin-top: 2.5rem;
+      text-align: left;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 22px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--blush), var(--rose), var(--blush));
+    }
+    .tl-item {
+      display: flex; gap: 1.4rem;
+      margin-bottom: 2.2rem;
+      align-items: flex-start;
+    }
+    .tl-dot {
+      width: 46px; height: 46px; flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blush), var(--rose));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px #e8799a44;
+    }
+    .tl-body {}
+    .tl-date { font-size: 0.78rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; }
+    .tl-text { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--deep); margin-top: 0.2rem; line-height: 1.45; }
+
+    /* ─── LETTER ────────────────────────────────────── */
+    .letter-box {
+      background: white;
+      border-radius: 24px;
+      padding: 2.5rem 2.4rem;
+      box-shadow: 0 8px 40px #e8799a20;
+      border: 1.5px solid #f7c5c560;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .letter-box::before {
+      content: '❝';
+      position: absolute; top: -10px; left: 16px;
+      font-size: 6rem; color: #f7c5c540;
+      font-family: 'Playfair Display', serif;
+      line-height: 1;
+    }
+    .letter-box p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 2;
+      color: var(--ink);
+    }
+    .letter-sign {
+      margin-top: 1.4rem;
+      text-align: right;
+      color: var(--deep);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+    }
+
+    /* ─── FOOTER FIREWORK ───────────────────────────── */
+    .final {
+      padding: 6rem 2rem;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 60%, #fde8ef 0%, var(--cream) 70%);
+    }
+    .final h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--deep);
+      line-height: 1.2;
+    }
+    .final p { margin-top: 1rem; color: #a0617a; font-size: 1rem; }
+
+    #confetti-canvas {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 200;
+    }
+
+    /* divider */
+    .divider {
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 0.4rem;
+      color: var(--blush);
+      margin: 0 auto;
+      padding: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div id="particles"></div>
+
+<!-- GATE -->
+<div id="gate">
+  <div class="gate-emoji">🚦</div>
+  <h1 class="gate-title">STOP!</h1>
+  <p class="gate-sub">Before you go any further… I need to ask you something.</p>
+
+  <p style="font-family:'Playfair Display',serif; font-size:1.35rem; font-style:italic; color:var(--deep); text-align:center; margin-bottom:1.6rem; max-width:340px; line-height:1.5;">
+    "What are you to me?"
+  </p>
+
+  <div class="gate-input-wrap">
+    <input id="gateInput" class="gate-input" type="text" placeholder="type your answer…" autocomplete="off" />
+  </div>
+  <button class="gate-btn" onclick="checkAnswer()">Enter ✨</button>
+  <p class="hint" id="hint"></p>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="badge">✦ One Year Together ✦</span>
+    <span class="hero-heart">💖</span>
+    <h1>Happy <em>1st</em><br/>Anniversary,<br/>My Love</h1>
+    <p class="hero-sub">
+      365 days of you.<br/>
+      And I'd choose every single one again.
+    </p>
+    <span class="scroll-hint">↓</span>
+  </section>
+
+  <!-- REASONS -->
+  <section class="section">
+    <div class="section-label">✦ My sweetest wife ✦</div>
+    <h2></h2>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">😊</div>
+        <div class="card-title">Your Smile</div>
+        <div class="card-text">I'd die for your smile jaaan.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🕊️</div>
+        <div class="card-title">Your Patience</div>
+        <div class="card-text">Thanks for bearing me. I haven't been easy :')</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌙</div>
+        <div class="card-title">Nights</div>
+        <div class="card-text">I can finally sleep, I can dream. I have something to wake up for.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌅</div>
+        <div class="card-title">Sacrifices</div>
+        <div class="card-text">You gave everything for this buffoon. Well, Tomakeo amar sorbosshotuku dilam.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <div class="card-title">Your Words</div>
+        <div class="card-text">You saved me. You saved me from myself and everyone. The life I live is yours.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏡</div>
+        <div class="card-title">Home</div>
+        <div class="card-text">Thanks for finally giving me a home. I have you. Finally.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">✦ ✦ ✦</div>
+
+  <!-- TIMELINE -->
+  <section class="section">
+    <div class="section-label">✦ Our first year ✦</div>
+    <h2>A year of us,<br/>beautifully told</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">🌱</div>
+        <div class="tl-body">
+          <div class="tl-date">The Beginning</div>
+          <div class="tl-text">Bhoyanok start, unpossible chances. Ayhay we still started.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🌸</div>
+        <div class="tl-body">
+          <div class="tl-date">First Adventures</div>
+          <div class="tl-text">Kom to hoy nai, bhoyanok theke shuru kore komidi, sob ei to hoilo.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🌧️</div>
+        <div class="tl-body">
+          <div class="tl-date">The Hard Days</div>
+          <div class="tl-text">Amake chaira jayga :). (sorry for being bad hubby sometimes)</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">☀️</div>
+        <div class="tl-body">
+          <div class="tl-date">Growing Together</div>
+          <div class="tl-text">You're the only one for whom I'm willing to grow. Well even if little, we did.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🎉</div>
+        <div class="tl-body">
+          <div class="tl-date">Today — One Full Year</div>
+          <div class="tl-text">Still the best decision I've ever made. Still choosing you. Always.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">✦ ✦ ✦</div>
+
+  <!-- LETTER -->
+  <section class="section">
+    <div class="section-label">✦ From my heart ✦</div>
+    <h2>A letter,<br/>just for you</h2>
+    <div class="letter-box">
+      <p>
+        My love, Happy Anniversary!<br/><br/>
+        Can you believe it? We made it through a year. PEAK SUCCESS!<br/><br/>
+        So, how do we celebrate? We are FAAAAAAAAAAAAAAAAAAAAAAAAAAR away. But trust me I can smell you for some reason. Well I do remember only one smell, yours. I have a bad memory now. I can't remember any scent or anything. But well, I do remember yours.<br/><br/>
+        Kotha hoilooooo, I managed to cook you -,- . I got you caught by thugs, I made you fail an exam. Well even if it sounds bad, but I see it as a complete success. Age meyeta karo jonno thamto na -,- , kaoke letter ditona, cutoff marto huthat, ekhon amar jonno sob aulai gese -,- . Me feel goooooooooooooooooooooood.<br/><br/>
+        See beparta hoilo, you do deserve a looooooooooot better. Ki korbo bolo, ami to goru. But I assure you, your goru forever -,- .<br/><br/>
+        I actually never loved anyone like this. Now before you start counting my past — lemme remind you, you don't have the first deficit now. You're my first A LOT OF THINGS. I'm not gonna list it cuz code kora pain, but you seeee, I kept my promise. You first on many things. You everything. Haha pass edai.<br/><br/>
+        Kotha hoilo I love you. Beshi excited ki likhmu kou. Ar likhbo na.<br/><br/>
+        But, hopefully next anniversary eksathe katabo. Tomake joriye dhore ador korbo. And I promise, I'm yoursssss.<br/><br/>
+        I love you!
+      </p>
+      <div class="letter-sign">— Yours ever, Baitta jamai -,- 💛</div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final">
+    <h2>Here's to forever,<br/>my <em style="color:var(--gold)">everything.</em> 💖</h2>
+    <p>Happy 1st Anniversary — may every year be sweeter than the last.</p>
+    <br/><br/>
+    <div style="font-size:2.5rem; letter-spacing:0.4rem; animation: heartbeat 1.6s infinite;">
+      💖 🌹 💖 🌹 💖
+    </div>
+  </section>
+</div>
+
+<script>
+  /* ── Petals ── */
+  const emojis = ['🌸','🌹','💕','✨','🌷','💖','🍀','🌺'];
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (0.9 + Math.random() * 0.9) + 'rem';
+    el.style.animationDuration = (6 + Math.random() * 10) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    pc.appendChild(el);
+  }
+
+  /* ── Gate logic ── */
+  let wrongCount = 0;
+  const hints = [
+    "Hint: it's bigger than the universe 🌌",
+    "Think bigger… like, cosmic big 💫",
+    "It's 10 letters. Starts with 'E' 🤭",
+  ];
+
+  function checkAnswer() {
+    const val = document.getElementById('gateInput').value.trim().toLowerCase();
+    if (val === 'everything') {
+      reveal();
+    } else {
+      shake();
+      wrongCount++;
+      document.getElementById('hint').textContent = hints[Math.min(wrongCount - 1, hints.length - 1)] || hints[hints.length - 1];
+    }
+  }
+
+  document.getElementById('gateInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  function shake() {
+    const inp = document.getElementById('gateInput');
+    inp.classList.remove('shake');
+    void inp.offsetWidth;
+    inp.classList.add('shake');
+    setTimeout(() => inp.classList.remove('shake'), 500);
+  }
+
+  function reveal() {
+    document.getElementById('gate').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('gate').style.display = 'none';
+      const main = document.getElementById('main');
+      main.classList.add('show');
+      launchConfetti();
+    }, 800);
+  }
+
+  /* ── Confetti ── */
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#f7c5c5','#e8799a','#b5466b','#d4a853','#fff','#fde8ef','#ffc2e2'];
+    const pieces = Array.from({length: 140}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: 4 + Math.random() * 6,
+      d: 2 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 10,
+      tiltAngle: 0,
+      tiltAngleInc: 0.05 + Math.random() * 0.1,
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.4, p.tilt, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      update();
+      frame++;
+      if (frame < 200) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    function update() {
+      pieces.forEach(p => {
+        p.tiltAngle += p.tiltAngleInc;
+        p.y += p.d;
+        p.tilt = Math.sin(p.tiltAngle) * 15;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      });
+    }
+    draw();
+  }
+</script>
+</body>
+</html>
